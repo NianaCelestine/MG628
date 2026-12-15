@@ -740,7 +740,7 @@ def main():
             width="content",
         )
         page = choose("Workspace", PAGES, "nav", label_visibility="collapsed")
-    accent, surface = [("#ab1046","#fbe4ed"),("#006b68","#d7eeeb"),("#594693","#eae3f6"),("#88531e","#fae8ca"),("#495765","#e4e8ec")][PAGES.index(page)]
+    accent, surface = [("#343238","#f3f2f0"),("#006b68","#d7eeeb"),("#594693","#eae3f6"),("#88531e","#fae8ca"),("#495765","#e4e8ec")][PAGES.index(page)]
     st.html(f"<style>:root{{--chapter:{accent};--section:{surface}}}</style>")
     d = load(m.REGIONAL_CSV)
     if page == PAGES[4]:

@@ -164,7 +164,7 @@ def stacked(f, series, key, group=False, fmt=",.0f"):
             name=label,
             orientation="h",
             marker=dict(
-                color=PALETTE[i] if len(series) > 2 else [PINK, SLATE][i],
+                color=PALETTE[i] if len(series) > 2 else [TEAL, SLATE][i],
                 opacity=[opacity(m) for m in f.market],
             ),
             customdata=[[m] for m in f.market],

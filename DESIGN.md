@@ -6,7 +6,7 @@ Public references reviewed include Revvel’s Saint Vincent event marketplace, E
 
 | Workspace | Heading band | Full-width analytical surface |
 |---|---|---|
-| Market Intelligence | #AB1046 | #FBE4ED |
+| Market Intelligence | #343238 | #F3F2F0 |
 | Tourism & Experiences | #006B68 | #D7EEEB |
 | Market Readiness | #594693 | #EAE3F6 |
 | Expansion Planning | #88531E | #FAE8CA |
