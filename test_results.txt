@@ -1,24 +1,16 @@
-test_32_strategy_year_normalization_combinations (test_atlas.AtlasTests.test_32_strategy_year_normalization_combinations) ... ok
-test_brief (test_atlas.AtlasTests.test_brief) ... ok
-test_constant (test_atlas.AtlasTests.test_constant) ... ok
-test_cruise_objective_corrected (test_atlas.AtlasTests.test_cruise_objective_corrected) ... ok
-test_five_market_test (test_atlas.AtlasTests.test_five_market_test) ... ok
-test_gates (test_atlas.AtlasTests.test_gates) ... ok
-test_invalid_weights (test_atlas.AtlasTests.test_invalid_weights) ... ok
-test_missing_only_active (test_atlas.AtlasTests.test_missing_only_active) ... ok
-test_partial_source_records (test_atlas.AtlasTests.test_partial_source_records) ... ok
-test_robustness (test_atlas.AtlasTests.test_robustness) ... ok
-test_seasonality (test_atlas.AtlasTests.test_seasonality) ... ok
-test_source_grain (test_atlas.AtlasTests.test_source_grain) ... ok
-test_survey (test_atlas.AtlasTests.test_survey) ... ok
-test_tourism_excludes_resident_proxies (test_atlas.AtlasTests.test_tourism_excludes_resident_proxies) ... ok
-test_annual_time_split (test_models.ModelTests.test_annual_time_split) ... ok
-test_bad_target (test_models.ModelTests.test_bad_target) ... ok
-test_future_mutation_no_leakage (test_models.ModelTests.test_future_mutation_no_leakage) ... ok
-test_monthly_time_split (test_models.ModelTests.test_monthly_time_split) ... ok
-test_pca_scope (test_models.ModelTests.test_pca_scope) ... ok
-
+....................
 ----------------------------------------------------------------------
-Ran 19 tests in 0.960s
+Ran 20 tests in 23.743s
 
 OK
+{'page': 'Market intelligence'} ['regional_map_0', 'mix_0', 'economic_small_0']
+{'page': 'Market intelligence', 'profile_mode': 'ML market profiles'} ['regional_map_0', 'mix_0', 'pca_0']
+{'page': 'Digital commerce'} ['digital_dots_0', 'payment_heat_0', 'barriers_group_0']
+{'page': 'Tourism & experiences'} ['tour_landscape_0', 'tour_history_0', 'season_heat_0']
+{'page': 'Tourism & experiences', 'trend_scale': 'ML outlook', 'season_mode': 'ML outlook'} ['tour_landscape_0', 'annual_ml_0', 'monthly_ml_0']
+{'page': 'Tourism & experiences', 'tour_segment': 'Cruise', 'trend_scale': '2019 = 100', 'season_mode': 'Observed seasonality'} ['tour_landscape_0', 'tour_history_0', 'season_heat_0']
+{'page': 'Competition'} []
+{'page': 'Expansion planning'} ['ranking_contributions_0', 'strategies_0']
+{'page': 'Expansion planning', 'scenario': 'Historical ranks'} ['ranking_contributions_0', 'historical_rank_0']
+{'page': 'Expansion planning', 'scenario': 'Robustness'} ['ranking_contributions_0', 'robust_range_0']
+{'page': 'Data & governance'} ['coverage_detail_0']
