@@ -482,7 +482,7 @@ def main():
         section('Market scale and composition');a,b=st.columns([1,1])
         with a,st.container(border=True,key='market_map_panel'):
             st.subheader('Regional market explorer');explain('Circle size shows the selected measure; select a country to highlight it across applicable charts.','Compare potential resident audiences and visitor activity when choosing where to investigate organizers or experience partners.','Market size is not ticket demand. GDP per capita is economic output per person, not household income.')
-            metric=st.segmented_control('Compare markets by',list(MARKET_METRIC_LABELS),format_func=lambda m: {'Residents':'Population','Working-age':'Ages 15–64','Stay-over':'Stay-over visitors','Cruise':'Cruise visitors','GDP per capita':'GDP per capita'}[m],default='Working-age',key='map_metric') or 'Working-age'
+            metric=st.segmented_control('Compare markets by',list(MARKET_METRIC_LABELS),format_func=lambda m: {'Residents':'Population','Working-age':'Working-age residents','Stay-over':'Stay-over visitors','Cruise':'Cruise visitors','GDP per capita':'GDP per capita'}[m],default='Working-age',key='map_metric') or 'Working-age'
             metric_label=MARKET_METRIC_LABELS[metric]
             key={'Residents':'population','Working-age':'working_age','Stay-over':'stay','Cruise':'cruise','GDP per capita':'gdp'}[metric]
             coords={'ATG':(17.08,-61.80),'DMA':(15.41,-61.37),'GRD':(12.12,-61.68),'KNA':(17.32,-62.74),'LCA':(13.91,-60.98),'VCT':(13.25,-61.20)}
