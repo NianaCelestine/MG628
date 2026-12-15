@@ -173,6 +173,24 @@ def main():
     import streamlit as st
     import html
     st.set_page_config(page_title='Revvel Atlas | Growth intelligence',page_icon='🩷',layout='wide',initial_sidebar_state='collapsed')
+    st.markdown("""
+<style>
+    .block-container {
+        padding-top: 5rem !important;
+    }
+
+    [data-testid="stHeader"] {
+        background: #F8F7F9 !important;
+        backdrop-filter: none !important;
+    }
+
+    @media (max-width: 800px) {
+        .block-container {
+            padding-top: 4rem !important;
+        }
+    }
+</style>
+""", unsafe_allow_html=True)
     st.markdown(CSS,unsafe_allow_html=True)
     d=load_data()
     if 'focus' not in st.session_state: st.session_state.focus=[]
