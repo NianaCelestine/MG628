@@ -5,10 +5,10 @@ import pandas as pd
 import plotly.graph_objects as go
 from model import COUNTRIES, CRITERIA
 
-TEAL = "#10756f"
-SLATE = "#445774"
-PINK = "#be114d"
-PALETTE = [TEAL, "#8551a1", "#b05627", "#2558a4", PINK, "#536728"]
+TEAL = "#007D78"
+SLATE = "#777180"
+PINK = "#e90d52"
+PALETTE = ["#C51758","#6C55A3","#008A87","#E58B35","#4476B5","#9B697A"]
 NAMES = list(COUNTRIES.values())
 SHORT = dict(
     zip(
@@ -164,7 +164,7 @@ def stacked(f, series, key, group=False, fmt=",.0f"):
             name=label,
             orientation="h",
             marker=dict(
-                color=PALETTE[i] if len(series) > 2 else [TEAL, SLATE][i],
+                color=PALETTE[i] if len(series) > 2 else [PINK, SLATE][i],
                 opacity=[opacity(m) for m in f.market],
             ),
             customdata=[[m] for m in f.market],
