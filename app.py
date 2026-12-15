@@ -119,7 +119,51 @@ GRAY='#817A82'; PALE='#E8E4E7'; WARN='#9A5B12'; WARN_BG='#FFF2DF'; SOFT='#FCE8EF
 COLORS=dict(zip(COUNTRIES.values(),['#342B32','#B74970','#81536B','#52616F','#A2768A','#74635C']))
 CRITERION_COLORS=['#342B32','#75616C','#A54C6D','#E10D50','#65475D','#D77E9A','#98828F']
 SEQUENTIAL=['#FFF4F7','#F6B6CB','#E76C98','#C80C48','#86072F']
-DISPLAY={'population':'Resident population','stay_over_arrivals':'Stay-over visitor arrivals','cruise_passenger_arrivals':'Cruise passenger arrivals','cruise_ship_calls':'Cruise ship calls','gdp_per_capita_usd':'GDP per capita (US$)','internet_users_pct':'Internet users (%)','mobile_subscriptions_per_100':'Mobile subscriptions per 100 people','gdp_growth_pct':'Real GDP growth (%)','inflation_pct':'Consumer price inflation (%)','working_age_population_pct':'Working-age population share (%)','remittances_pct_gdp':'Remittances (% of GDP)','market':'Market','country':'Country','country_iso3':'Country code','year':'Reporting year','working_age':'Working-age residents (estimate)','gdp':'GDP per capita (US$)','internet':'Internet users (%)','stay':'Stay-over arrivals','cruise':'Cruise arrivals','recovery':'Stay-over change since 2019 (%)','cruise_recovery':'Cruise change since 2019 (%)','stay_per_resident':'Stay-over arrivals per resident','cruise_per_resident':'Cruise arrivals per resident','passengers_per_call':'Cruise passengers per ship call','purchase':'Recent online purchasing (%)','no_purchase':'No recent online purchases (%)','order_activity':'Online order activity (%)','travel_products':'Online travel product purchases (%)','debit_transfer':'Debit card / bank transfer (%)','credit':'Credit card (%)','cash_delivery':'Cash on delivery (%)','paypal':'PayPal (%)','mobile_money':'Mobile money (%)','not_interested':'Lack of interest (%)','in_person':'Prefer in-person shopping (%)','confidence_skills':'Confidence / skills (%)','security':'Security concerns (%)','privacy':'Privacy concerns (%)','whatsapp':'WhatsApp use (%)','prediction':'Ridge model estimate','baseline':'Simple forecast baseline','actual':'Observed arrivals','training_end':'Last training period','date':'Month','rank':'Relative rank','score':'Screening score','provider_name':'Provider','listing_name':'Experience','category_raw':'Published category','source_url':'Source','observed_on':'Observed on','price_basis':'Price basis','price':'Price','currency':'Currency','PC1':'Market profile dimension 1','PC2':'Market profile dimension 2'}
+DISPLAY={'population':'Resident population','stay_over_arrivals':'Stay-over visitor arrivals','cruise_passenger_arrivals':'Cruise passenger arrivals','cruise_ship_calls':'Cruise ship calls','gdp_per_capita_usd':'GDP per capita (US$)','internet_users_pct':'Internet users (%)','mobile_subscriptions_per_100':'Mobile subscriptions per 100 people','gdp_growth_pct':'Real GDP growth (%)','inflation_pct':'Consumer price inflation (%)','working_age_population_pct':'Residents aged 15–64 (%)','remittances_pct_gdp':'Remittances (% of GDP)','market':'Market','country':'Country','country_iso3':'Country code','year':'Reporting year','working_age':'Residents aged 15–64 (estimate)','gdp':'GDP per capita (US$)','internet':'Internet users (%)','stay':'Stay-over arrivals','cruise':'Cruise arrivals','recovery':'Stay-over change since 2019 (%)','cruise_recovery':'Cruise change since 2019 (%)','stay_per_resident':'Stay-over arrivals per resident','cruise_per_resident':'Cruise arrivals per resident','passengers_per_call':'Cruise passengers per ship call','purchase':'Recent online purchasing (%)','no_purchase':'No recent online purchases (%)','order_activity':'Online order activity (%)','travel_products':'Online travel product purchases (%)','debit_transfer':'Debit card / bank transfer (%)','credit':'Credit card (%)','cash_delivery':'Cash on delivery (%)','paypal':'PayPal (%)','mobile_money':'Mobile money (%)','not_interested':'Lack of interest (%)','in_person':'Prefer in-person shopping (%)','confidence_skills':'Confidence / skills (%)','security':'Security concerns (%)','privacy':'Privacy concerns (%)','whatsapp':'WhatsApp use (%)','prediction':'Ridge model estimate','baseline':'Simple forecast baseline','actual':'Observed arrivals','training_end':'Last training period','date':'Month','rank':'Relative rank','score':'Screening score','provider_name':'Provider','listing_name':'Experience','category_raw':'Published category','source_url':'Source','observed_on':'Observed on','price_basis':'Price basis','price':'Price','currency':'Currency','PC1':'Market profile dimension 1','PC2':'Market profile dimension 2'}
+MARKET_METRIC_LABELS = {
+    'Residents': 'Resident population',
+    'Working-age': 'Residents aged 15–64',
+    'Stay-over': 'Stay-over visitor arrivals',
+    'Cruise': 'Cruise passenger arrivals',
+    'GDP per capita': 'GDP per capita (US$)',
+}
+
+def format_market_value(value, metric):
+    if pd.isna(value):
+        return 'Not reported'
+    if metric == 'GDP per capita':
+        return f'US${value:,.2f}'
+    return f'{value:,.0f} ' + ('people' if metric in ('Residents','Working-age') else 'arrivals')
+
+def format_table_number(value, column):
+    """Display only; never round or stringify the model's source data."""
+    if pd.isna(value):
+        return 'Not reported'
+    label = str(column).lower()
+    if label in ('year','reporting year','latest complete year','training_end','last training period'):
+        return str(int(value)) if float(value).is_integer() else str(value)
+    if 'gdp per capita' in label or label in ('gdp','gdp_per_capita_usd'):
+        return f'US${value:,.2f}'
+    if 'completeness' in label or '%' in label or label.endswith('_pct') or label in ('purchase','baseline_wape','ridge_wape'):
+        return f'{value:,.1f}%'
+    if label in ('score','screening score','min','max') or 'score' in label:
+        return f'{value:,.1f}'
+    if label in ('pc1','pc2') or label.startswith('market profile dimension'):
+        return f'{value:,.3f}'
+    if 'per 100' in label or 'per resident' in label or 'per ship call' in label:
+        return f'{value:,.1f}'
+    if any(word in label for word in ('population','arrivals','residents aged','ship calls','reported','expected','missing','rank')) or label in ('prediction','baseline','actual','ridge model estimate','simple forecast baseline'):
+        return f'{value:,.0f}'
+    if label == 'price':
+        return f'{value:,.2f}'  # currency is a separate field
+    return f'{value:,.0f}' if float(value).is_integer() else f'{value:,.2f}'
+
+def format_display_table(frame):
+    out = friendly(frame.copy())
+    formats = {c: (lambda v, name=c: format_table_number(v, name))
+               for c in out.columns if pd.api.types.is_numeric_dtype(out[c]) and not pd.api.types.is_bool_dtype(out[c])}
+    return out.style.format(formats, na_rep='Not reported')
+
 def display_name(x):
     return DISPLAY.get(x,str(x).replace('_',' ').capitalize() if '_' in str(x) or str(x).islower() else str(x))
 def coverage_figure(d, indicator):
@@ -128,7 +172,7 @@ def coverage_figure(d, indicator):
     fig=go.Figure()
     for reported in [True,False]:
         group=frame[frame[indicator].notna().eq(reported)]
-        values=[f'{v:,.2f}'.rstrip('0').rstrip('.') if reported else 'Not reported' for v in group[indicator]]
+        values=[format_table_number(v,display_name(indicator)) if reported else 'Not reported' for v in group[indicator]]
         fig.add_trace(go.Scatter(x=group.year,y=group.market,mode='markers',name='Reported' if reported else 'Missing',
             marker=dict(size=15,color=PLUM if reported else PALE,symbol='circle' if reported else 'circle-open',line=dict(color=PLUM if reported else WARN,width=1.5 if reported else 2)),
             customdata=values,hovertemplate='%{y} · %{x}<br>'+display_name(indicator)+': %{customdata}<extra></extra>'))
@@ -139,7 +183,7 @@ def coverage_figure(d, indicator):
 def friendly(frame):
     return frame.rename(columns={c:display_name(c) for c in frame.columns})
 
-NEW_CRITERIA={'working_age':'Working-age residents (estimate)','gdp':'GDP per capita (US$)','internet':'Digital access (%)','stay':'Stay-over arrivals','cruise':'Cruise arrivals','recovery':'Stay-over change vs 2019 (%)','cruise_recovery':'Cruise change vs 2019 (%)'}
+NEW_CRITERIA={'working_age':'Residents aged 15–64 (estimate)','gdp':'GDP per capita (US$)','internet':'Digital access (%)','stay':'Stay-over arrivals','cruise':'Cruise arrivals','recovery':'Stay-over change vs 2019 (%)','cruise_recovery':'Cruise change vs 2019 (%)'}
 NEW_PRESETS={'Balanced expansion':[25,10,15,20,20,5,5],'Domestic ticketing':[60,15,25,0,0,0,0],'Stay-over experiences':[0,0,0,70,0,30,0],'Cruise experiences':[0,0,0,0,70,0,30]}
 GATES={'Demand validation':'Evidence of willingness to buy the proposed product','Partner pipeline':'Qualified organizers or experience providers','Payments & settlement':'Merchant eligibility, local settlement, refunds and checkout tested','Local operating requirements':'Legal, tax, consumer and licensing review','Delivery capability':'Support, staffing and partner onboarding plan','Investment case':'Approved cost and resource assumptions'}
 
@@ -221,6 +265,12 @@ CSS='''<style>
 .rv-axis-guide{background:#f9f2f5;border:1px solid #ecdce3;border-radius:8px;padding:12px 15px;margin:4px 0 9px;color:#211c22;font-size:13px;line-height:1.5}
 .rv-axis-guide strong{color:#8b1741}.rv-axis-guide p{margin:5px 0}
 @media(max-width:800px){.rv-brand{font-size:20px}.rv-hero{padding:15px 17px}.rv-sub{font-size:10px}}
+/* Consistent heading spacing and chart separation. */
+.stApp [data-testid="stHeading"] h1,.stApp [data-testid="stHeading"] h2,.stApp [data-testid="stHeading"] h3{line-height:1.25;padding-top:.25rem;padding-bottom:.4rem;margin:0;overflow-wrap:anywhere}
+.stApp [data-testid="stHeading"]{min-width:0}
+.rv-section{line-height:1.35;padding:12px 15px;margin:12px 0 6px}
+.rv-hero h2{line-height:1.22;padding:3px 0 7px;margin:0}
+[data-testid="stPlotlyChart"]{padding:3px 0 8px;box-sizing:border-box;min-width:0}
 </style>'''  
 
 def main():
@@ -250,15 +300,41 @@ def main():
         found=list(dict.fromkeys(x['customdata'][0] for x in pts if x.get('customdata') and x['customdata'][0] in COUNTRIES.values()))
         if found: state.selected_markets=found;state.epoch+=1
     def chart(fig,key,link=False,height=320):
-        fig.update_layout(height=height,margin=dict(l=24,r=24,t=24,b=54),font=dict(family='Arial',color=INK,size=13),paper_bgcolor='#FFFFFF',plot_bgcolor='#FFFFFF',legend=dict(orientation='h',yanchor='top',y=-.18,x=0,font=dict(size=12)),hoverlabel=dict(bgcolor='white',font_color=INK));fig.update_xaxes(gridcolor='#e9e6ec',automargin=True);fig.update_yaxes(gridcolor='#e9e6ec',automargin=True)
-        # Leave room for complete category names and readable axis labels.
+        # A legend above the plot cannot collide with the x-axis title below it.
+        legend_items=[t for t in fig.data if t.showlegend is not False and t.name]
+        has_legend=fig.layout.showlegend is not False and (fig.layout.showlegend is True or len(legend_items)>1)
+        # Reserve enough height for wrapped legend rows, including narrower cards.
+        legend_rows=max(1, int(np.ceil(sum(len(str(t.name))+8 for t in legend_items)/48))) if has_legend else 0
+        top=24+(28*legend_rows+14 if has_legend else 0)
+        bottom=74
         horizontal=any(t.type=='bar' and t.orientation=='h' for t in fig.data)
         categorical=any(t.type in ('heatmap','scatter') and getattr(t,'y',None) is not None and len(t.y)>0 and isinstance(t.y[0],str) for t in fig.data)
-        if horizontal or categorical: fig.update_layout(margin=dict(l=180,r=35,t=30,b=80))
-        if key in ('pca','tour_landscape'): fig.update_layout(margin=dict(l=80,r=60,t=40,b=65));fig.update_traces(cliponaxis=False)
-        if key=='coverage_detail': fig.update_layout(margin=dict(l=180,r=25,t=12,b=58),legend=dict(orientation='h',x=0,y=-.12));fig.update_xaxes(showgrid=False);fig.update_yaxes(showgrid=False)
-        if key=='coverage_bars': fig.update_layout(margin=dict(l=30,r=65,t=35,b=65));fig.update_yaxes(automargin=True,tickfont=dict(size=13))
-        if key=='regional_map': fig.update_layout(margin=dict(l=4,r=4,t=10,b=10));fig.update_geos(domain=dict(x=[0,1],y=[0,1]))
+        left=180 if horizontal or categorical else 72
+        if key in ('pca','tour_landscape'):
+            left=92; fig.update_traces(cliponaxis=False)
+        if key in ('payment_heat','strategies'):
+            bottom=108
+        if key=='economic_small':
+            top=max(top,48);bottom=80
+        if key=='coverage_detail':
+            left=180;bottom=54
+            fig.update_xaxes(showgrid=False);fig.update_yaxes(showgrid=False)
+        if key=='regional_map':
+            left=4;top=12;bottom=14
+            fig.update_geos(domain=dict(x=[0,1],y=[0,1]))
+        fig.update_layout(height=height+(28*legend_rows if has_legend else 0),
+            margin=dict(l=left,r=35 if key!='regional_map' else 4,t=top,b=bottom,pad=4,autoexpand=True),
+            font=dict(family='Arial',color=INK,size=13),paper_bgcolor='#FFFFFF',plot_bgcolor='#FFFFFF',
+            legend=dict(orientation='h',yanchor='bottom',y=1.025,xanchor='left',x=0,font=dict(size=12),traceorder='normal'),
+            hoverlabel=dict(bgcolor='white',font_color=INK,namelength=-1), separators='.,')
+        fig.update_xaxes(gridcolor='#e9e6ec',automargin=True,title_standoff=15)
+        fig.update_yaxes(gridcolor='#e9e6ec',automargin=True,title_standoff=12)
+        if key=='ranking_contributions':
+            fig.update_layout(bargap=.20,hovermode='closest')
+            fig.update_xaxes(tickformat=',.0f',ticksuffix=' pts')
+        if key in ('annual_ml','monthly_ml'):
+            fig.update_yaxes(tickformat=',.0f',hoverformat=',.0f')
+        if key=='coverage_detail': fig.update_layout(showlegend=True)
         if key in ('pca','tour_landscape'):
             for tr in fig.data:
                 active=tr.name in state.selected_markets
@@ -294,7 +370,7 @@ def main():
         if limit: st.caption(limit)
     def note(t): st.markdown(f'<div class="rv-note">{html.escape(t)}</div>',unsafe_allow_html=True)
     def hero(title,desc): st.markdown(f'<div class="rv-hero"><small>STRATEGY &amp; BUSINESS DEVELOPMENT</small><h2>{html.escape(title)}</h2><p>{html.escape(desc)}</p></div>',unsafe_allow_html=True)
-    def table(frame): st.dataframe(friendly(frame),hide_index=True,use_container_width=True)
+    def table(frame): st.dataframe(format_display_table(frame),hide_index=True,use_container_width=True)
     def download(frame,label,name): st.download_button(label,frame.to_csv(index=False).encode(),name,'text/csv')
     pages=['Market intelligence','Digital commerce','Tourism & experiences','Competition','Expansion planning','Data & governance']
     nav_labels=dict(zip(pages,['Markets','Commerce','Tourism','Competition','Planning','Sources']))
@@ -302,9 +378,9 @@ def main():
     with logo:
         st.image(icon_image,width=44)
     with brand:
-        if logo_file.is_file(): st.image(str(logo_file),width=115);st.caption('Atlas · Strategy · 4.2.3')
+        if logo_file.is_file(): st.image(str(logo_file),width=115);st.caption('Atlas · Strategy · 4.2.4')
         else:
-            st.markdown('<div class="rv-header"><div><div class="rv-brand">Revvel<span> Atlas</span></div><div class="rv-sub">Strategy &amp; growth · 4.2.3</div></div></div>',unsafe_allow_html=True)
+            st.markdown('<div class="rv-header"><div><div class="rv-brand">Revvel<span> Atlas</span></div><div class="rv-sub">Strategy &amp; growth · 4.2.4</div></div></div>',unsafe_allow_html=True)
     with nav:
         page=st.segmented_control('Workspace',pages,format_func=lambda p:nav_labels[p],default=pages[0],key='page',label_visibility='collapsed') or pages[0]
     with filters:
@@ -328,23 +404,27 @@ def main():
         section('Market scale and composition');a,b=st.columns([1,1])
         with a,st.container(border=True,key='market_map_panel'):
             st.subheader('Regional market explorer');explain('Circle size shows the selected measure; select a country to highlight it across applicable charts.','Compare potential resident audiences and visitor activity when choosing where to investigate organizers or experience partners.','Market size is not ticket demand. GDP per capita is economic output per person, not household income.')
-            metric=st.segmented_control('Map indicator',['Residents','Working-age','Stay-over','Cruise','GDP per capita'],default='Working-age',key='map_metric') or 'Working-age'
+            metric=st.segmented_control('Compare markets by',list(MARKET_METRIC_LABELS),format_func=lambda m: {'Residents':'Population','Working-age':'Ages 15–64','Stay-over':'Stay-over visitors','Cruise':'Cruise visitors','GDP per capita':'GDP per capita'}[m],default='Working-age',key='map_metric') or 'Working-age'
+            metric_label=MARKET_METRIC_LABELS[metric]
             key={'Residents':'population','Working-age':'working_age','Stay-over':'stay','Cruise':'cruise','GDP per capita':'gdp'}[metric]
             coords={'ATG':(17.08,-61.80),'DMA':(15.41,-61.37),'GRD':(12.12,-61.68),'KNA':(17.32,-62.74),'LCA':(13.91,-60.98),'VCT':(13.25,-61.20)}
             mf=v.copy();mf['lat']=[coords[c][0] for c in mf.index];mf['lon']=[coords[c][1] for c in mf.index]
-            g=go.Figure(go.Scattergeo(lat=mf.lat,lon=mf.lon,text=[{'ATG':'Antigua & Barbuda','DMA':'Dominica','GRD':'Grenada','KNA':'St. Kitts & Nevis','LCA':'Saint Lucia','VCT':'St. Vincent'}[c] for c in mf.index],customdata=[[m,float(x)] for m,x in zip(mf.market,mf[key])],mode='markers+text',textposition=[{'KNA':'middle left','ATG':'middle right','DMA':'middle right','LCA':'middle right','VCT':'middle left','GRD':'middle right'}[c] for c in mf.index],textfont=dict(size=12,color=INK),marker=dict(size=mf[key].clip(lower=0),sizemode='area',sizeref=2*float(f[key].max())/(42**2),sizemin=8,color=[PINK if m in state.selected_markets else PALE if state.selected_markets else PLUM for m in mf.market],line=dict(color='white',width=1)),hovertemplate='%{text}<br>'+metric+': %{customdata[1]:,.0f}<extra></extra>'))
+            g=go.Figure(go.Scattergeo(lat=mf.lat,lon=mf.lon,text=[{'ATG':'Antigua & Barbuda','DMA':'Dominica','GRD':'Grenada','KNA':'St. Kitts & Nevis','LCA':'Saint Lucia','VCT':'St. Vincent'}[c] for c in mf.index],customdata=[[m,format_market_value(x,metric)] for m,x in zip(mf.market,mf[key])],mode='markers+text',textposition=[{'KNA':'middle left','ATG':'middle right','DMA':'middle right','LCA':'middle right','VCT':'middle left','GRD':'middle right'}[c] for c in mf.index],textfont=dict(size=12,color=INK),marker=dict(size=mf[key].clip(lower=0),sizemode='area',sizeref=2*float(f[key].max())/(42**2),sizemin=8,color=[PINK if m in state.selected_markets else PALE if state.selected_markets else PLUM for m in mf.market],line=dict(color='white',width=1)),hovertemplate='<b>%{customdata[0]}</b><br>'+metric_label+': %{customdata[1]}<extra></extra>'))
             g.update_geos(projection_type='mercator',resolution=50,showframe=False,lataxis_range=[11.1,18.6],lonaxis_range=[-67.5,-56.5],showland=True,landcolor='#e9e6ec',showocean=True,oceancolor='#f4f7fa',showcoastlines=True,coastlinecolor='#a9a1ae',showcountries=True,countrycolor='#a9a1ae',bgcolor='#f4f7fa');chart(g,'regional_map',True,410)
             st.caption('Pink = selected market; plum = no selection; light gray = other markets. Bubble area represents the selected measure (minimum visible size). Locations are approximate.');q=mf.dropna(subset=[key]);
-            if not q.empty: note(f'{q.loc[q[key].idxmax(),"market"]} leads on {metric.lower()} in this view ({q[key].max():,.0f}). Compare the underlying values before choosing a market.')
+            if not q.empty: note(f'{q.loc[q[key].idxmax(),"market"]} has the highest reported {metric_label.lower()} in this view ({format_market_value(q[key].max(),metric)}). Compare the underlying values before choosing a market.')
+            if metric=='Working-age': st.caption('Estimated number of residents aged 15–64, not their age, employment status or paying customers.')
         with b,st.container(border=True,key='market_mix_panel'):
             st.subheader('Visitor market composition');explain('Pink identifies overnight visitors; deep plum identifies cruise passengers. Switch to Share (%) to compare visitor mix instead of total volume.','Overnight visitors may support longer experiences; cruise passengers may need port-compatible excursions. Investigate those needs with providers.','Arrivals count visits, not unique visitors, bookings or customers.');mixmode=st.segmented_control('Display',['Arrivals','Share (%)'],default='Arrivals',key='mixmode') or 'Arrivals';g=go.Figure();total=v.stay+v.cruise
             for col,label,color in [('stay','Stay-over',PINK),('cruise','Cruise',PLUM)]:
                 g.add_bar(y=v.market,x=v[col] if mixmode=='Arrivals' else v[col]/total*100,name=label,orientation='h',customdata=[[m] for m in v.market],marker_color=color,marker_opacity=[1 if not state.selected_markets or m in state.selected_markets else .25 for m in v.market])
-            g.update_layout(barmode='stack',legend_traceorder='normal');g.update_traces(hovertemplate='%{y}<br>%{fullData.name}: %{x:,.1f}<extra></extra>');g.update_yaxes(automargin=True,tickfont=dict(size=11),categoryorder='total ascending');g.update_xaxes(title='Visitor arrivals' if mixmode=='Arrivals' else 'Share of arrivals (%)',ticksuffix='%' if mixmode=='Share (%)' else '',range=[0,100] if mixmode=='Share (%)' else None);chart(g,'mix',True,410)
+            g.update_layout(barmode='stack',legend_traceorder='normal');g.update_traces(hovertemplate='%{y}<br>%{fullData.name}: '+('%{x:.1f}%' if mixmode=='Share (%)' else '%{x:,.0f} arrivals')+'<extra></extra>');g.update_yaxes(automargin=True,tickfont=dict(size=11),categoryorder='total ascending');g.update_xaxes(tickformat=',.0f',title='Visitor arrivals' if mixmode=='Arrivals' else 'Share of arrivals (%)',ticksuffix='%' if mixmode=='Share (%)' else '',range=[0,100] if mixmode=='Share (%)' else None);chart(g,'mix',True,410)
             st.caption('Arrivals are visits, not unique visitors or customers.')
         note(f'{v.loc[v.population.idxmax(),"market"]} has the largest resident population in this view; {v.loc[v.stay.idxmax(),"market"]} has the largest stay-over visitor market. Resident and visitor volumes inform different commercial strategies.')
         with st.expander('View market indicator values'):
-            table(mf[['market',key]].rename(columns={key:metric}).round(1))
+            table(mf[['market',key]].rename(columns={key:metric_label}))
+            if metric=='Working-age': st.caption('Counts of people aged 15–64, calculated from population and the reported working-age share.')
+            elif metric=='GDP per capita': st.caption('Current US dollars per resident; economic output, not household income.')
         section('Economic context and market similarity')
         with st.container(border=True):
             vm=st.segmented_control('Analytical view',['Historical indicators','ML market profiles'],default='Historical indicators',key='profile_mode') or 'ML market profiles'
@@ -395,7 +475,7 @@ def main():
         with b,st.container(border=True):
             st.subheader('Why residents do not buy online');explain('Compare reasons reported by people who did not purchase online. Choose the barriers you want to compare.','Use this evidence to design targeted customer education, confidence-building or assistance experiments.','Reported barriers are not observed causes of Revvel checkout abandonment.');bs=st.pills('Compare barriers',list(barriers),format_func=lambda k:barriers[k],selection_mode='multi',default=['not_interested','in_person','confidence_skills'],key='barriers') or ['not_interested'];g=go.Figure()
             for i,k in enumerate(bs):g.add_bar(y=sv.market,x=sv[k],orientation='h',name=barriers[k],marker_color={'not_interested':INK,'in_person':PLUM,'confidence_skills':PINK,'security':'#A2768A','privacy':'#817A82'}[k],customdata=[[m] for m in sv.market]);
-            g.update_layout(barmode='group');g.update_xaxes(title='% of non-purchasers');chart(g,'barriers_group',True,460)
+            g.update_layout(barmode='group');g.update_traces(hovertemplate='<b>%{y}</b><br>%{fullData.name}: %{x:.1f}%<extra></extra>');g.update_xaxes(title='Share of non-purchasers (%)',ticksuffix='%');chart(g,'barriers_group',True,460)
             st.caption('Multiple responses; investigate rather than assume causes of ticket checkout abandonment.')
         if not available.empty:
             a,b=st.columns([1,2]);a.metric('WhatsApp use in surveyed markets',f'{available.whatsapp.min():.1f}–{available.whatsapp.max():.1f}%');b.write('Test consent-based WhatsApp customer support and ticket delivery. Usage among social-media respondents does not establish ticket-delivery preference.')
@@ -468,8 +548,11 @@ def main():
         with st.container(border=True):
             st.subheader('Which markets merit investigation?');explain('The full bar shows the relative screening score (0–100); colored segments identify weighted contributions from each measure.','Build a shortlist for organizer or experience-provider research and understand why a country leads under your chosen objective.','Scores depend on your priorities and the six-market comparison. They are not probabilities of success, revenue forecasts or investment approvals.');g=go.Figure()
             for i,(key,label) in enumerate(NEW_CRITERIA.items()):
-                if w[i]>0:g.add_bar(y=r.market,x=contrib.loc[r.index,key],name=label,orientation='h',marker_color=CRITERION_COLORS[i])
-            g.update_layout(barmode='stack');g.update_yaxes(autorange='reversed');g.update_xaxes(range=[0,100],title='Relative weighted score');chart(g,'ranking_contributions',height=400);table(r.reset_index().round(2))
+                if w[i]>0:
+                    g.add_bar(y=r.market,x=contrib.loc[r.index,key],name=label,orientation='h',marker_color=CRITERION_COLORS[i],
+                        customdata=[[float(total),float(w[i]*100)] for total in r.score],
+                        hovertemplate='<b>%{y}</b><br>'+label+'<br>Contribution: %{x:.1f} points<br>Priority weight: %{customdata[1]:.1f}%<br>Total screening score: %{customdata[0]:.1f} / 100<extra></extra>')
+            g.update_layout(barmode='stack');g.update_yaxes(autorange='reversed');g.update_xaxes(range=[0,100],title='Relative screening score (out of 100)');chart(g,'ranking_contributions',height=420);table(r.reset_index().round(2))
         with st.container(border=True):
             st.subheader('How sensitive is the shortlist?');explain('Switch between default strategies, historical ranks and the range of scores under alternative assumptions.','Avoid committing resources based on a fragile ranking; investigate competing candidates when the shortlist is sensitive to priorities.','The ranges describe deliberately varied assumptions, not statistical confidence intervals.');scenario=st.segmented_control('Analysis',['Strategies','Historical ranks','Robustness'],default='Strategies',key='scenario') or 'Strategies'
             if scenario=='Strategies':
@@ -529,6 +612,6 @@ def main():
             table(s.reset_index());st.write('ECTEL: Figures 7.9c, 7.10–7.13, printed pp. 80, 82, 84–86. Source: '+ECTEL_URL);st.caption('Figure 7.12 chart/table value for Saint Lucia in-person shopping (36.3%) retained rather than conflicting narrative (36.8%). PDF text was accessible; screenshot retrieval failed.')
         section('Methodology and source registry')
         st.write('Regional data: CARICOM annual stay-over, cruise passenger and cruise call workbooks; World Bank WDI indicators SP.POP.TOTL, SP.POP.1564.TO.ZS, NY.GDP.PCAP.CD, NY.GDP.MKTP.KD.ZG, IT.NET.USER.ZS, IT.CEL.SETS.P2, FP.CPI.TOTL and BX.TRF.PWKR.DT.GD.ZS.');st.write('Sources are embedded snapshots, not live feeds. Historical missing values remain missing. Scores are weighted averages of normalized active criteria, with constant criteria assigned 50. New objectives avoid resident proxies in visitor screening. ML outlooks forecast public visitor arrivals only; they do not forecast revenue, ticket demand or feasibility. PCA is exploratory. See MODEL_CARD.md for evaluation and limitations.');table(pd.read_csv(io.StringIO(REGISTRY_CSV)));download(d.drop(columns='market'),'Export regional data','regional.csv');download(s.reset_index(),'Export survey data','ectel_2024.csv');st.caption('Public demonstration; no authentication or shared persistence. Production use requires company authorization and secure infrastructure.')
-    st.caption('Revvel Atlas · Commercial intelligence · Release 4.2.3 · Interpretable market profiles and embedded brand icon · Public evidence and user-entered planning assumptions')
+    st.caption('Revvel Atlas · Commercial intelligence · Release 4.2.4 · Number formatting and chart spacing · Public evidence and user-entered planning assumptions')
 
 if __name__=='__main__':main()
