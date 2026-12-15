@@ -1,4 +1,4 @@
-:root{--ink:#161d2a;--pink:#be114d;--muted:#526073;--rule:#dce2e8;--pad:max(3.3vw,calc((100vw - 1410px)/2))}
+:root{--ink:#17151b;--pink:#e90d52;--muted:#526073;--rule:#dce2e8;--pad:max(3.3vw,calc((100vw - 1410px)/2))}
 [data-testid=stHeader]{background:white}
 [data-testid=stMainBlockContainer]{padding:4.35rem var(--pad) 3rem;max-width:none}
 .st-key-mast,.st-key-controls,.band,.advice{box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(0 -100vmax);background:var(--surface)}
@@ -35,3 +35,6 @@ h2{font-size:22px!important}h3{font-size:18px!important}
 .matrix{overflow-x:auto}.matrix table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:separate;border-spacing:2px}.matrix td,.matrix th{padding:8px;text-align:center;border:0}.matrix th:first-child{text-align:left;position:sticky;left:0;background:white;max-width:135px}
 .band h1{margin:0!important}.brand span{margin-left:4px}.st-key-mast{padding-bottom:10px}[data-testid=stHeading] h3{line-height:1.25!important;margin-bottom:4px!important}
 [data-testid=stCaptionContainer],[data-testid=stCaptionContainer] *,[data-testid=stCaptionContainer] p,[data-testid=stCaptionContainer] span,.stCaptionContainer p,.stCaptionContainer,[data-testid=stCaption] p{color:#4a586b!important;opacity:1!important}
+
+.brand .rv-mark{background:#e90d52;color:white;border-radius:14px;width:45px;height:45px;display:grid;place-items:center;font-size:28px;font-weight:850;letter-spacing:-.12em;padding-right:3px}.rv-word{font-size:25px;font-weight:850;letter-spacing:-.065em;line-height:1.05}.brand .rv-word span{color:#e90d52;font-weight:700;margin:0}.rv-sub{font-size:12px;color:#716c76;font-weight:400;letter-spacing:0;margin-top:4px}
+[data-testid=stMain]{background:var(--section)}.band{--surface:var(--chapter)}.band .scope,.band .desc,.band .kpis span,.band .kpis small{color:white}.st-key-controls{border-bottom:3px solid var(--chapter)}.advice,.st-key-market_detail{--surface:#17151b;background:var(--surface);color:white;box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(0 -100vmax);padding:18px 0}.advice .eyebrow{color:#ff91b2}.st-key-market_detail :is(h3,p,[data-testid=stMetricValue]){color:white!important}.st-key-market_detail [data-testid=stCaptionContainer] p{color:#eee!important}

@@ -2,22 +2,17 @@
 
 ## Identity
 
-Public references reviewed include Revvel’s Saint Vincent event marketplace, Experiences catalog and RevvelTix iOS listing. They support the distinction between event ticketing and local tours, and the language of organizers, tickets and guests. The pink direction also follows the supplied V2 palette. No official brand manual or standalone approved mark was supplied. The R monogram and all values below are custom Atlas choices. The SVG serves as both product mark and favicon.
+Public references reviewed include Revvel’s Saint Vincent event marketplace, Experiences catalog and RevvelTix iOS listing. They support the distinction between event ticketing and local tours, and the language of organizers, tickets and guests. The pink direction also follows the supplied V2 palette. No official brand manual or standalone approved mark was supplied. The header restores the established V2 pink R tile, lowercase revvel atlas. wordmark and Caribbean market intelligence subtitle. The favicon uses the same tile.
 
-## Tokens
-
-| Role | Value | Use |
+| Workspace | Heading band | Full-width analytical surface |
 |---|---|---|
-| Ink | #161D2A | Executive band and monogram |
-| Text | #18202D | Main reading surface |
-| Supporting text | #4A586B | Reporting dates and qualifications |
-| Action | #BE114D | Selection, emphasis and primary export |
-| Accent on ink | #FF91B2 | Scope and year |
-| Workspace | #F3F5F7 | Analytical background |
-| Paper | #FFFFFF | Navigation, filters and charts |
-| Rule | #DCE2E8 | Analytical boundaries |
-| Teal and slate | #10756F and #445774 | Stay-over and cruise series |
-| Interpretation | #E0EFED with #163B3B | Commercial next steps |
+| Market Intelligence | #343238 | #F3F2F0 |
+| Tourism & Experiences | #006B68 | #D7EEEB |
+| Market Readiness | #594693 | #EAE3F6 |
+| Expansion Planning | #88531E | #FAE8CA |
+| Data & Methodology | #495765 | #E4E8EC |
+
+Brand actions use #E90D52. White chart surfaces sit on the workspace background. Interpretation and selected comparisons use near-black #17151B.
 
 Streamlit sans serif with compact 14 px controls, 18 px panel titles and responsive 24–34 px page titles. Panels use an 8 px radius and 12–17 px insets. The content area caps at approximately 1,410 px. Navigation wraps, metrics move to two columns, and wide data tables scroll within their containers. The header reserves toolbar clearance. Recheck CSS selectors and spacing when upgrading Streamlit.
 

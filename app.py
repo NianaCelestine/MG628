@@ -1,6 +1,6 @@
 """Revvel Atlas | Streamlit entry point."""
 
-import base64
+
 import calendar
 import streamlit as st
 import pandas as pd
@@ -141,16 +141,27 @@ def change(v, hist, year, col, source):
     return f"{delta} vs {year-1}"
 
 
-def overview(v, hist, y, iy):
+def overview(v, hist, y, iy, regional):
     a, b = st.columns(2)
-    with a, panel("ages", "Domestic ticketing base", "Estimated residents aged 15–64"):
-        bars(v, "working_age")
+    with a, panel("ages", "Compare market scale"):
+        choices={"Residents aged 15–64":"working_age","Stay-over arrivals":"stay","Cruise arrivals":"cruise"}
+        metric=choose("Rank markets by",list(choices),"scale_metric")
+        bars(v, choices[metric])
         st.caption(
-            "Use this to size promoter outreach. Age alone cannot identify paying attendees."
+            "Select a bar to inspect that market. Use the market buttons to compare several."
         )
     with b, panel("mix", "Visitor mix", "Annual arrivals by travel type"):
         t = v.assign(total=v.stay + v.cruise).sort_values("total", ascending=False)
         stacked(t, [("Stay-over", t.stay), ("Cruise", t.cruise)], "mix")
+    if S.focus:
+        with st.container(key="market_detail"):
+            st.subheader("Selected market comparison")
+            measure=choices[metric]
+            selected=v[v.market.isin(S.focus)].sort_values(measure,ascending=False)
+            columns = st.columns(min(3, len(selected)))
+            for index, (_, row) in enumerate(selected.iterrows()):
+                columns[index % len(columns)].metric(row.market,f"{row[measure]:,.0f}",help=metric)
+            st.caption(f"{metric} · {y}. Combined share of the six-market total: {selected[measure].sum()/regional[measure].sum():.1%}.")
     lead = v.loc[v.working_age.idxmax()]
     port = v.loc[v.cruise.idxmax()]
     advice(
@@ -725,10 +736,12 @@ def main():
         key="mast", horizontal=True, vertical_alignment="center", gap="medium"
     ):
         st.html(
-            f'<div class="brand"><img width="32" height="32" alt="" src="data:image/svg+xml;base64,{base64.b64encode(icon.encode()).decode()}"><div>Revvel <span>Atlas</span></div></div>',
+            '<div class="brand"><div class="rv-mark">R</div><div><div class="rv-word">revvel<span> atlas.</span></div><div class="rv-sub">Caribbean market intelligence</div></div></div>',
             width="content",
         )
         page = choose("Workspace", PAGES, "nav", label_visibility="collapsed")
+    accent, surface = [("#343238","#f3f2f0"),("#006b68","#d7eeeb"),("#594693","#eae3f6"),("#88531e","#fae8ca"),("#495765","#e4e8ec")][PAGES.index(page)]
+    st.html(f"<style>:root{{--chapter:{accent};--section:{surface}}}</style>")
     d = load(m.REGIONAL_CSV)
     if page == PAGES[4]:
         evidence(d)
@@ -791,7 +804,7 @@ def main():
         planning(f, y, iy)
         return
     if page == PAGES[0]:
-        overview(v, hist, y, iy)
+        overview(v, hist, y, iy, f)
     elif page == PAGES[1]:
         tourism(v, hist)
     else:
