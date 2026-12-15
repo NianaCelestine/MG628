@@ -142,7 +142,7 @@ def format_market_value(value, metric):
 def hover_value(context, value, label, color=INK, details=()):
     return (
         f'<b>{context}</b><br>'
-        f'<span style="font-size:21px;color:{color}"><b>{value}</b></span><br>'
+        f'<span style="font-size:18px;color:{color}"><b>{value}</b></span><br>'
         f'<span style="font-size:12px;color:{MUTED}">{label}</span>'
         + ''.join(f'<br><span style="font-size:12px;color:{MUTED}">{d}</span>' for d in details)
         + '<extra></extra>'
