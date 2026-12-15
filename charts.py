@@ -52,6 +52,9 @@ def opacity(m):
 
 TITLES = {
     **CRITERIA,
+    "recovery_gap":"Stay-over and cruise recovery against 2019",
+    "trajectory":"Economic and digital access since 2019",
+    "rank_ranges":"Best and worst rank across tested priorities",
     "mix": "Stay-over and cruise arrivals",
     "scatter": "GDP per capita versus internet use by market",
     "tour": "Visitor history",
@@ -203,3 +206,54 @@ def trend(d, col, key):
     if col == "index":
         g.add_hline(y=100, line_dash="dot", line_color="#66778b")
     draw(g, key, 350)
+
+
+def visitor_treemap(markets):
+    """Partition the visible visitor total by market and type of arrival."""
+    ids, parents, labels, values, colors = [], [], [], [], []
+    for row in markets.itertuples():
+        for ident, parent, label, trips, color in [
+            (row.Index, "", SHORT[row.market], row.stay + row.cruise, "#424048"),
+            (row.Index+"-stay", row.Index, "Stay-over", row.stay, TEAL),
+            (row.Index+"-cruise", row.Index, "Cruise", row.cruise, "#88818e"),
+        ]:
+            ids.append(ident)
+            parents.append(parent)
+            labels.append(label)
+            values.append(trips)
+            colors.append(color if opacity(row.market)==1 else "#c8c6c9")
+    g=go.Figure(go.Treemap(ids=ids,parents=parents,labels=labels,values=values,
+        branchvalues="total",sort=False,marker=dict(colors=colors,line=dict(color="white",width=2)),
+        tiling=dict(pad=2),pathbar=dict(visible=True),textinfo="label",root_color="#eeedef",
+        hovertemplate="%{label}<br>%{value:,.0f} arrivals<br>%{percentRoot:.1%} of visible arrivals<extra></extra>"))
+    draw(g,"mix",315,False)
+
+
+def recovery_gap(markets):
+    g=go.Figure()
+    rows=markets.sort_values("recovery")
+    for row in rows.itertuples():
+        g.add_scatter(x=[row.recovery,row.cruise_recovery],y=[SHORT[row.market]]*2,
+            mode="lines",line=dict(color="#bebbc1",width=3),showlegend=False,hoverinfo="skip")
+    for col,label,color,symbol in [("recovery","Stay-over",TEAL,"circle"),("cruise_recovery","Cruise",SLATE,"diamond")]:
+        g.add_scatter(x=rows[col],y=rows.market.map(SHORT),mode="markers",name=label,
+            marker=dict(size=12,color=color,symbol=symbol,opacity=[opacity(m) for m in rows.market]),
+            customdata=[[m] for m in rows.market],hovertemplate="%{customdata[0]}<br>"+label+" change: %{x:+.1f}%<extra></extra>")
+    g.add_vline(x=0,line_width=1,line_color="#504b55",line_dash="dot")
+    g.update_xaxes(ticksuffix="%")
+    draw(g,"recovery_gap",max(210,len(rows)*40+75))
+
+
+def rank_ranges(summary,ranking):
+    g=go.Figure()
+    for row in summary.loc[ranking.market].itertuples():
+        g.add_scatter(x=[row.best_rank,row.worst_rank],y=[SHORT[row.Index]]*2,
+            mode="lines+markers",line=dict(width=5,color="#a0bdba"),marker_size=8,
+            opacity=opacity(row.Index),customdata=[[row.Index]]*2,showlegend=False,
+            hovertemplate="%{customdata[0]}<br>Tested rank: %{x}<extra></extra>")
+    g.add_scatter(x=ranking['rank'],y=ranking.market.map(SHORT),mode="markers",
+        marker=dict(color="#29262c",symbol="diamond",size=13),name="Current rank",
+        customdata=[[m] for m in ranking.market],hovertemplate="%{customdata[0]}<br>Current rank: %{x}<extra></extra>")
+    g.update_xaxes(range=[0.7,6.3],dtick=1,title="Rank across six markets")
+    g.update_yaxes(autorange="reversed")
+    draw(g,"rank_ranges",320)

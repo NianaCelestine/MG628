@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import model as m
 from charts import (
+    visitor_treemap, recovery_gap, rank_ranges,
     PALETTE,
     NAMES,
     SHORT,
@@ -150,9 +151,8 @@ def overview(v, hist, y, iy, regional):
         st.caption(
             "Select a bar to inspect that market. Use the market buttons to compare several."
         )
-    with b, panel("mix", "Visitor mix", "Annual arrivals by travel type"):
-        t = v.assign(total=v.stay + v.cruise).sort_values("total", ascending=False)
-        stacked(t, [("Stay-over", t.stay), ("Cruise", t.cruise)], "mix")
+    with b, panel("mix","Where visitors arrive","Area represents arrivals. Select a market tile to explore its stay-over and cruise mix. Use the path above the tiles to return."):
+        visitor_treemap(v.sort_values("cruise",ascending=False))
     if S.focus:
         with st.container(key="market_detail"):
             st.subheader("Selected market comparison")
@@ -221,37 +221,30 @@ def tourism(v, hist):
         "Experience distribution",
         f"Cruise accounts for {top.cruise_share:.1f}% of combined arrivals in {top.market}. Ask operators which tours fit port calls and how much inventory is available outside cruise-line agreements. For overnight visitors, test hotel referrals separately.",
     )
-    for row in range(2):
-        a, b = st.columns(2)
-        if row == 0:
-            for area, col, title in [
-                (a, "recovery", "Stay-over arrivals"),
-                (b, "cruise_recovery", "Cruise arrivals"),
-            ]:
-                with area, panel(col, title, "Percentage change from 2019"):
-                    bars(v, col, ".1f", "%")
-        else:
-            with a, panel(
-                "intensity",
-                "Arrivals per resident",
-                "Annual trips relative to the resident population",
-            ):
-                stacked(
-                    v,
-                    [
-                        ("Stay-over", v.stay_per_resident),
-                        ("Cruise", v.cruise_per_resident),
-                    ],
-                    "intensity",
-                    True,
-                    ".2f",
-                )
-            with b, panel(
-                "share",
-                "Cruise concentration",
-                "Cruise share of stay-over and cruise arrivals",
-            ):
-                bars(v, "cruise_share", ".1f", "%")
+    with panel("recovery","Which visitor segment recovered faster?","Each line joins two changes from 2019 in the same market. Longer lines indicate a larger recovery gap. The dotted line marks the 2019 level."):
+        recovery_gap(v)
+    a,b=st.columns(2)
+    with a, panel(
+        "intensity",
+        "Arrivals per resident",
+        "Annual trips relative to the resident population",
+    ):
+        stacked(
+            v,
+            [
+                ("Stay-over", v.stay_per_resident),
+                ("Cruise", v.cruise_per_resident),
+            ],
+            "intensity",
+            True,
+            ".2f",
+        )
+    with b, panel(
+        "share",
+        "Cruise concentration",
+        "Cruise share of stay-over and cruise arrivals",
+    ):
+        bars(v, "cruise_share", ".1f", "%")
     with panel(
         "season",
         "Antigua & Barbuda · seasonal planning",
@@ -274,13 +267,19 @@ def tourism(v, hist):
 
 
 def readiness(v, hist, d, y, iy):
-    a, b = st.columns(2)
-    with a, panel("gdp", f"GDP per capita · {y}", "Current US dollars"):
-        bars(v, "gdp")
-    with b, panel(
-        "internet", f"Internet use · {iy}", "Share of residents using the internet"
-    ):
-        bars(v, "internet", ".1f", "%")
+    with panel("trajectory","How has economic and digital access shifted?",f"Open circles mark 2019. Filled circles show GDP per capita in {y} and internet use in {iy}. Movement right indicates higher nominal GDP per capita. Movement up indicates greater internet use."):
+        initial=m.features(d,2019)
+        g=go.Figure()
+        for code,row in v.iterrows():
+            start=initial.loc[code]
+            g.add_scatter(x=[start.gdp,row.gdp],y=[start.internet,row.internet],name=SHORT[row.market],
+                mode="lines+markers",line=dict(color=PALETTE[NAMES.index(row.market)],width=2),
+                marker=dict(size=[9,13],symbol=["circle-open","circle"]),opacity=opacity(row.market),
+                customdata=[[row.market,"2019"],[row.market,"Current comparison"]],
+                hovertemplate="%{customdata[0]} · %{customdata[1]}<br>GDP per capita: US$%{x:,.0f}<br>Internet use: %{y:.1f}%<extra></extra>")
+        g.update_xaxes(title="GDP per capita (current US$)",tickprefix="$")
+        g.update_yaxes(title="Residents using the internet",ticksuffix="%")
+        draw(g,"trajectory",390)
     r = v.loc[v.internet.idxmax()]
     advice(
         "Digital ticketing",
@@ -557,12 +556,8 @@ def planning(f, y, iy):
         st.caption(
             "Other weights adjust proportionally within a 100% total. Ties count for each leader. These tests measure sensitivity to assumptions, not likelihood of success."
         )
-        bars(
-            ss.assign(top_share=ss.top_count / ss.scenarios * 100),
-            "top_share",
-            ".1f",
-            "%",
-        )
+        st.caption("The span shows the highest and lowest rank under the tested weights. The diamond marks the current rank. A single point means the rank held throughout.")
+        rank_ranges(summary,r)
         st.dataframe(
             ss.rename(
                 columns=dict(
