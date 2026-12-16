@@ -47,14 +47,14 @@ def assess(row, retained_rate):
             "Price comparison":ref["position"],"Reference n":ref["n"],"Base ticket value":p*b,
             "Eligible ticket value":p*b*q/100,"Base revenue":p*b*effective,
             "Base direct cost":c+b*v,"Base contribution":b*unit-c,
-            "Downside contribution":d*unit-c,"Hours":h,
+            "Downside contribution":d*unit-c,"Worst modeled contribution":min(b*unit-c,d*unit-c),"Hours":h,
             "Break-even paid tickets":math.ceil(c/unit) if unit>0 else (0 if c==0 and unit==0 else None)}
 
 def optimize(rows, budget, hours, max_per_category, objective):
     """Exhaustive exact subset search for up to 14 opportunities. Empty is valid."""
     if len(rows)>14 or not math.isfinite(budget) or not math.isfinite(hours) or min(budget,hours)<0 or max_per_category<1:
         raise ValueError("Use up to 14 prospects and valid constraints.")
-    if objective not in ("Base contribution","Downside contribution"):
+    if objective not in ("Base contribution","Worst modeled contribution"):
         raise ValueError("Unknown objective.")
     best = (); best_key=(0.0,0.0,0.0,0)
     for size in range(1,len(rows)+1):
@@ -92,7 +92,7 @@ def render_portfolio(st, features, survey, year):
     st.write(f"**{ref['position']}.** {ref['reference']} in St. Vincent and the Grenadines.")
     st.caption(f"Source: {SOURCE} · observed {SOURCE_DATE}. 24 visible priced records of 25 reported upcoming events; 18 explicitly listed as fetes. Other category comparisons use the heterogeneous catalogue only. Advertised starting prices are not average paid prices, sell-through, willingness to pay or proven success. Transfer to another market requires validation.")
     st.subheader("02 / Configure prospective partnerships")
-    st.caption("Use separate event rows for one common planning period. Prices are organizer inputs, not a pricing recommendation. Base and downside ticket quantities, costs, and revenue rate are user assumptions, not historical records.")
+    st.caption("Use separate event rows for one common planning period. Prices are organizer inputs, not a pricing recommendation. Base and lower-volume ticket quantities, costs, and revenue rate are user assumptions, not historical records.")
     if "pf_template" not in st.session_state:
         st.session_state.pf_template=pd.DataFrame([["Scenario A (illustrative)","Fete",70.,90.,300,150,60.,100.,0.20,12.],
             ["Scenario B (illustrative)","Brunch / lifestyle",100.,120.,200,100,60.,120.,0.30,8.],
@@ -107,7 +107,7 @@ def render_portfolio(st, features, survey, year):
     budget=b.number_input("Direct cost budget (EC$)",min_value=0.,value=600.,step=100.,key="pf_budget")
     hours=c.number_input("Available team hours",min_value=0.,value=18.,step=1.,key="pf_hours")
     concentration=d.number_input("Max partnerships per category",min_value=1,max_value=14,value=2,step=1,key="pf_concentration")
-    objective=st.radio("Optimization objective",["Downside contribution","Base contribution"],horizontal=True,key="pf_objective")
+    objective=st.radio("Optimization objective",["Worst modeled contribution","Base contribution"],horizontal=True,key="pf_objective")
     rows=[]; errors=[]
     if len(candidates)>14:
         st.error("Limit the scenario to 14 rows for exact optimization.");return
@@ -125,10 +125,10 @@ def render_portfolio(st, features, survey, year):
     total=lambda k:sum(r[k] for r in picked)
     a,b,c,d=st.columns(4)
     a.metric("Partnerships selected",len(picked)); b.metric("Base contribution",f"EC${total('Base contribution'):,.0f}"); c.metric("Downside contribution",f"EC${total('Downside contribution'):,.0f}"); d.metric("Direct costs / budget",f"EC${total('Base direct cost'):,.0f} / {budget:,.0f}")
-    st.caption(f"Team hours: {total('Hours'):g} / {hours:g}. Optimizes {objective.lower()} exactly across all subsets; empty portfolio is valid. Shared overhead, taxes, refunds and unentered costs are excluded. Contribution is not net profit.")
+    st.caption(f"Team hours: {total('Hours'):g} / {hours:g}. Optimizes {objective.lower()} exactly across all subsets; worst modeled contribution means the lesser of the two scenarios. Empty portfolio is valid. Shared overhead, taxes, refunds and unentered costs are excluded. Contribution is not net profit.")
     output=pd.DataFrame([{**r,"Decision":"Prioritize for validation" if i in selected else "Hold / reassess"} for i,r in enumerate(rows)])
     if not selected: st.info("No feasible positive-contribution portfolio under the selected objective. Review costs, sales assumptions and resource limits; do not commit based on this result.")
-    st.dataframe(output[["Prospect","Category","Decision","Price comparison","Base revenue","Base direct cost","Base contribution","Downside contribution","Break-even paid tickets","Hours"]],hide_index=True,use_container_width=True)
+    st.dataframe(output[["Prospect","Category","Decision","Price comparison","Base revenue","Base direct cost","Base contribution","Downside contribution","Worst modeled contribution","Break-even paid tickets","Hours"]],hide_index=True,use_container_width=True)
     if picked:
         st.markdown("**Outreach and validation priorities**")
         for r in sorted(picked,key=lambda r:r[objective],reverse=True):
