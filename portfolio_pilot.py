@@ -94,8 +94,8 @@ def render_portfolio(st, features, survey, year):
     st.subheader("02 / Configure prospective partnerships")
     st.caption("Use separate event rows for one common planning period. Prices are organizer inputs, not a pricing recommendation. Base and downside ticket quantities, costs, and revenue rate are user assumptions, not historical records.")
     if "pf_template" not in st.session_state:
-        st.session_state.pf_template=pd.DataFrame([["Scenario A (illustrative)","Fete",70.,90.,300,150,60.,500.,0.50,12.],
-            ["Scenario B (illustrative)","Brunch / lifestyle",100.,120.,200,100,60.,350.,0.50,8.],
+        st.session_state.pf_template=pd.DataFrame([["Scenario A (illustrative)","Fete",70.,90.,300,150,60.,100.,0.20,12.],
+            ["Scenario B (illustrative)","Brunch / lifestyle",100.,120.,200,100,60.,120.,0.30,8.],
             ["Scenario C (illustrative)","Community / fundraising",25.,25.,400,200,30.,200.,0.25,6.]],columns=FIELDS)
     columns={"Prospect":st.column_config.TextColumn(required=True),"Category":st.column_config.SelectboxColumn(options=CATEGORIES,required=True)}
     for k in FIELDS[2:]:
@@ -104,8 +104,8 @@ def render_portfolio(st, features, survey, year):
     st.caption("These three starter rows are illustrative scenarios, not fabricated historical events. Replace or delete them. Do not enter private commercial information here.")
     a,b,c,d=st.columns(4)
     rate=a.number_input("Retained revenue rate (%)",min_value=0.,max_value=100.,value=3.,step=.5,key="pf_rate",help="Hypothetical retained share of fee-eligible ticket value; not a Revvel contract rate.")
-    budget=b.number_input("Direct cost budget (EC$)",min_value=0.,value=1200.,step=100.,key="pf_budget")
-    hours=c.number_input("Available team hours",min_value=0.,value=24.,step=1.,key="pf_hours")
+    budget=b.number_input("Direct cost budget (EC$)",min_value=0.,value=600.,step=100.,key="pf_budget")
+    hours=c.number_input("Available team hours",min_value=0.,value=18.,step=1.,key="pf_hours")
     concentration=d.number_input("Max partnerships per category",min_value=1,max_value=14,value=2,step=1,key="pf_concentration")
     objective=st.radio("Optimization objective",["Downside contribution","Base contribution"],horizontal=True,key="pf_objective")
     rows=[]; errors=[]
