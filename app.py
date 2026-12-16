@@ -456,9 +456,9 @@ def main():
     with logo:
         st.image(icon_image,width=44)
     with brand:
-        if logo_file.is_file(): st.image(str(logo_file),width=115);st.caption('Atlas · Strategy · 4.3.0')
+        if logo_file.is_file(): st.image(str(logo_file),width=115);st.caption('Atlas · Public intelligence')
         else:
-            st.markdown('<div class="rv-header"><div><div class="rv-brand">Revvel<span> Atlas</span></div><div class="rv-sub">Strategy &amp; growth · 4.3.0</div></div></div>',unsafe_allow_html=True)
+            st.markdown('<div class="rv-header"><div><div class="rv-brand">Revvel<span> Atlas</span></div><div class="rv-sub">Public intelligence</div></div></div>',unsafe_allow_html=True)
     with nav:
         page=st.segmented_control('Workspace',pages,format_func=lambda p:nav_labels[p],default=pages[0],key='page',label_visibility='collapsed') or pages[0]
     with filters:
@@ -470,6 +470,7 @@ def main():
             mode=st.segmented_control('Selection behavior',['Highlight','Filter'],default='Highlight',key='mode',on_change=refresh) or 'Highlight'
             st.button('Reset market selection',on_click=clear,use_container_width=True)
             st.caption('Market filters affect descriptive views. Planning scores always compare all six markets. Survey data are from 2024.')
+        st.link_button('Private workspace','https://revvel-atlas.streamlit.app/',help='Restricted commercial workspace. Streamlit sign-in and an approved viewer invitation are required.',use_container_width=True)
     f=features(d,year if page in [pages[0],pages[2],pages[4],pages[6]] else 2025);v=f;hist=d[d.year<=year] if page in [pages[0],pages[2],pages[4]] else d
     if page in pages[:3] and mode=='Filter' and state.selected_markets:
         v=f[f.market.isin(state.selected_markets)];hist=hist[hist.market.isin(state.selected_markets)]
