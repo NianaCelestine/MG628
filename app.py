@@ -450,15 +450,15 @@ def main():
     def hero(title,desc): st.markdown(f'<div class="rv-hero"><small>STRATEGY &amp; BUSINESS DEVELOPMENT</small><h2>{html.escape(title)}</h2><p>{html.escape(desc)}</p></div>',unsafe_allow_html=True)
     def table(frame): st.dataframe(format_display_table(frame),hide_index=True,use_container_width=True)
     def download(frame,label,name): st.download_button(label,frame.to_csv(index=False).encode(),name,'text/csv')
-    pages=['Market intelligence','Digital commerce','Tourism & experiences','Competition','Expansion planning','Data & governance']
-    nav_labels=dict(zip(pages,['Markets','Commerce','Tourism','Competition','Planning','Sources']))
+    pages=['Market intelligence','Digital commerce','Tourism & experiences','Competition','Expansion planning','Data & governance','Portfolio pilot']
+    nav_labels=dict(zip(pages,['Markets','Commerce','Tourism','Competition','Planning','Sources','Portfolio']))
     logo,brand,nav,filters=st.columns([.60,2.15,6.1,1.85],vertical_alignment='center')
     with logo:
         st.image(icon_image,width=44)
     with brand:
-        if logo_file.is_file(): st.image(str(logo_file),width=115);st.caption('Atlas · Strategy · 4.2.5')
+        if logo_file.is_file(): st.image(str(logo_file),width=115);st.caption('Atlas · Strategy · 4.3.0')
         else:
-            st.markdown('<div class="rv-header"><div><div class="rv-brand">Revvel<span> Atlas</span></div><div class="rv-sub">Strategy &amp; growth · 4.2.5</div></div></div>',unsafe_allow_html=True)
+            st.markdown('<div class="rv-header"><div><div class="rv-brand">Revvel<span> Atlas</span></div><div class="rv-sub">Strategy &amp; growth · 4.3.0</div></div></div>',unsafe_allow_html=True)
     with nav:
         page=st.segmented_control('Workspace',pages,format_func=lambda p:nav_labels[p],default=pages[0],key='page',label_visibility='collapsed') or pages[0]
     with filters:
@@ -470,7 +470,7 @@ def main():
             mode=st.segmented_control('Selection behavior',['Highlight','Filter'],default='Highlight',key='mode',on_change=refresh) or 'Highlight'
             st.button('Reset market selection',on_click=clear,use_container_width=True)
             st.caption('Market filters affect descriptive views. Planning scores always compare all six markets. Survey data are from 2024.')
-    f=features(d,year if page in [pages[0],pages[2],pages[4]] else 2025);v=f;hist=d[d.year<=year] if page in [pages[0],pages[2],pages[4]] else d
+    f=features(d,year if page in [pages[0],pages[2],pages[4],pages[6]] else 2025);v=f;hist=d[d.year<=year] if page in [pages[0],pages[2],pages[4]] else d
     if page in pages[:3] and mode=='Filter' and state.selected_markets:
         v=f[f.market.isin(state.selected_markets)];hist=hist[hist.market.isin(state.selected_markets)]
     if page in pages[:3] and state.selected_markets:
@@ -660,6 +660,9 @@ def main():
                 records[gate]={'status':status,'evidence':evidence}
                 if status=='Validated' and not evidence.strip(): st.warning(f'{gate}: add supporting evidence before treating this gate as validated.')
         st.subheader(gate_status(records));st.caption('Even fully validated gates require management review. Session-only notes; export to retain.');brief=make_brief(f,r,code,objective,records,weights,method);st.download_button('Export market evaluation brief',brief,f'Atlas_{code}_evaluation.md','text/markdown',type='primary');download(r.reset_index(),'Export shortlist','shortlist.csv')
+    elif page==pages[6]:
+        from portfolio_pilot import render_portfolio
+        render_portfolio(st,f,s,year)
     else:
         hero('Data & governance','Review source coverage, methodology and the limits of commercial interpretation.')
         cols=[c for c in d if c not in ['country_iso3','country','year','market']]
@@ -694,6 +697,6 @@ def main():
             table(s.reset_index());st.write('ECTEL: Figures 7.9c, 7.10–7.13, printed pp. 80, 82, 84–86. Source: '+ECTEL_URL);st.caption('Figure 7.12 chart/table value for Saint Lucia in-person shopping (36.3%) retained rather than conflicting narrative (36.8%). PDF text was accessible; screenshot retrieval failed.')
         section('Methodology and source registry')
         st.write('Regional data: CARICOM annual stay-over, cruise passenger and cruise call workbooks; World Bank WDI indicators SP.POP.TOTL, SP.POP.1564.TO.ZS, NY.GDP.PCAP.CD, NY.GDP.MKTP.KD.ZG, IT.NET.USER.ZS, IT.CEL.SETS.P2, FP.CPI.TOTL and BX.TRF.PWKR.DT.GD.ZS.');st.write('Sources are embedded snapshots, not live feeds. Historical missing values remain missing. Scores are weighted averages of normalized active criteria, with constant criteria assigned 50. New objectives avoid resident proxies in visitor screening. ML outlooks forecast public visitor arrivals only; they do not forecast revenue, ticket demand or feasibility. PCA is exploratory. See MODEL_CARD.md for evaluation and limitations.');table(pd.read_csv(io.StringIO(REGISTRY_CSV)));download(d.drop(columns='market'),'Export regional data','regional.csv');download(s.reset_index(),'Export survey data','ectel_2024.csv');st.caption('Public demonstration; no authentication or shared persistence. Production use requires company authorization and secure infrastructure.')
-    st.caption('Revvel Atlas · Commercial intelligence · Release 4.2.5 · Contextual chart tooltips · Public evidence and user-entered planning assumptions')
+    st.caption('Revvel Atlas · Commercial intelligence · Release 4.3.0 · Contextual chart tooltips · Public evidence and user-entered planning assumptions')
 
 if __name__=='__main__':main()
