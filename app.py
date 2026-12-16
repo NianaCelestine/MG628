@@ -349,6 +349,17 @@ CSS='''<style>
 .rv-section{line-height:1.35;padding:12px 15px;margin:12px 0 6px}
 .rv-hero h2{line-height:1.22;padding:3px 0 7px;margin:0}
 [data-testid="stPlotlyChart"]{padding:3px 0 8px;box-sizing:border-box;min-width:0}
+/* Compact global navigation: grouped mark and wordmark, separate full-width workspace menu. */
+.st-key-atlas_global_header{background:#fff;border:1px solid #e8e4e7;border-radius:10px;padding:12px 16px;margin-bottom:6px}
+.st-key-atlas_global_header .rv-header{display:flex;align-items:center;gap:10px;min-height:42px;margin:0;padding:0}
+.st-key-atlas_global_header .rv-header-icon{width:40px;height:40px;object-fit:contain;flex:none;border-radius:9px;display:block}
+.st-key-atlas_global_header .rv-brand{font-size:23px;line-height:1.1;letter-spacing:-.05em;white-space:nowrap}
+.st-key-atlas_global_header .rv-sub{font-size:11px;margin-top:3px;line-height:1.15}
+.st-key-atlas_global_header [data-testid="stSegmentedControl"]{width:100%}
+.st-key-atlas_global_header [data-testid="stSegmentedControl"] button{min-height:38px;font-size:13px}
+.st-key-atlas_global_header [data-testid="stLinkButton"] a{border-color:#e10d50;color:#a60b3e;font-weight:650;white-space:normal}
+.st-key-atlas_global_header [data-testid="stHorizontalBlock"]{align-items:center}
+@media(max-width:800px){.st-key-atlas_global_header{padding:10px}.st-key-atlas_global_header .rv-brand{font-size:21px}.st-key-atlas_global_header [data-testid="stSegmentedControl"] button{font-size:12px}}
 </style>'''  
 
 def main():
@@ -452,25 +463,26 @@ def main():
     def download(frame,label,name): st.download_button(label,frame.to_csv(index=False).encode(),name,'text/csv')
     pages=['Market intelligence','Digital commerce','Tourism & experiences','Competition','Expansion planning','Data & governance','Portfolio pilot']
     nav_labels=dict(zip(pages,['Markets','Commerce','Tourism','Competition','Planning','Sources','Portfolio']))
-    logo,brand,nav,filters=st.columns([.60,2.15,6.1,1.85],vertical_alignment='center')
-    with logo:
-        st.image(icon_image,width=44)
-    with brand:
-        if logo_file.is_file(): st.image(str(logo_file),width=115);st.caption('Atlas · Public intelligence')
-        else:
-            st.markdown('<div class="rv-header"><div><div class="rv-brand">Revvel<span> Atlas</span></div><div class="rv-sub">Public intelligence</div></div></div>',unsafe_allow_html=True)
-    with nav:
-        page=st.segmented_control('Workspace',pages,format_func=lambda p:nav_labels[p],default=pages[0],key='page',label_visibility='collapsed') or pages[0]
-    with filters:
-        summary_year=state.get('report_year',2025) or 2025
-        count=len(state.selected_markets)
-        with st.popover(f'{summary_year} · Filters ({count})',use_container_width=True):
-            year=st.segmented_control('Reporting year',[2022,2023,2024,2025],default=2025,key='report_year',on_change=refresh) or 2025
-            st.pills('Focus markets',list(COUNTRIES.values()),selection_mode='multi',key='selected_markets',on_change=refresh)
-            mode=st.segmented_control('Selection behavior',['Highlight','Filter'],default='Highlight',key='mode',on_change=refresh) or 'Highlight'
-            st.button('Reset market selection',on_click=clear,use_container_width=True)
-            st.caption('Market filters affect descriptive views. Planning scores always compare all six markets. Survey data are from 2024.')
-        st.link_button('Private workspace','https://revvel-atlas.streamlit.app/',help='Restricted commercial workspace. Streamlit sign-in and an approved viewer invitation are required.',use_container_width=True)
+    # Keep the identity in one flex group; navigation gets its own full-width row.
+    with st.container(key='atlas_global_header'):
+        brand,filters,access=st.columns([5,2,2],vertical_alignment='center')
+        with brand:
+            icon_buffer=io.BytesIO()
+            icon_image.resize((96,96),Image.Resampling.LANCZOS).save(icon_buffer,format='PNG')
+            header_icon=base64.b64encode(icon_buffer.getvalue()).decode('ascii')
+            st.markdown(f'<div class="rv-header"><img class="rv-header-icon" src="data:image/png;base64,{header_icon}" alt="Revvel"><div><div class="rv-brand">Revvel<span> Atlas</span></div><div class="rv-sub">Public intelligence</div></div></div>',unsafe_allow_html=True)
+        with filters:
+            summary_year=state.get('report_year',2025) or 2025
+            count=len(state.selected_markets)
+            with st.popover(f'{summary_year} · Filters ({count})',use_container_width=True):
+                year=st.segmented_control('Reporting year',[2022,2023,2024,2025],default=2025,key='report_year',on_change=refresh) or 2025
+                st.pills('Focus markets',list(COUNTRIES.values()),selection_mode='multi',key='selected_markets',on_change=refresh)
+                mode=st.segmented_control('Selection behavior',['Highlight','Filter'],default='Highlight',key='mode',on_change=refresh) or 'Highlight'
+                st.button('Reset market selection',on_click=clear,use_container_width=True)
+                st.caption('Market filters affect descriptive views. Planning scores always compare all six markets. Survey data are from 2024.')
+        with access:
+            st.link_button('Private workspace','https://revvel-atlas.streamlit.app/',help='Restricted commercial workspace. Streamlit sign-in and an approved viewer invitation are required.',use_container_width=True)
+        page=st.segmented_control('Workspace',pages,format_func=lambda p:nav_labels[p],default=pages[0],key='page',label_visibility='collapsed',width='stretch') or pages[0]
     f=features(d,year if page in [pages[0],pages[2],pages[4],pages[6]] else 2025);v=f;hist=d[d.year<=year] if page in [pages[0],pages[2],pages[4]] else d
     if page in pages[:3] and mode=='Filter' and state.selected_markets:
         v=f[f.market.isin(state.selected_markets)];hist=hist[hist.market.isin(state.selected_markets)]
