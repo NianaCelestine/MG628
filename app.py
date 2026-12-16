@@ -360,6 +360,11 @@ CSS='''<style>
 .st-key-atlas_global_header [data-testid="stLinkButton"] a{border-color:#e10d50;color:#a60b3e;font-weight:650;white-space:normal}
 .st-key-atlas_global_header [data-testid="stHorizontalBlock"]{align-items:center}
 @media(max-width:800px){.st-key-atlas_global_header{padding:10px}.st-key-atlas_global_header .rv-brand{font-size:21px}.st-key-atlas_global_header [data-testid="stSegmentedControl"] button{font-size:12px}}
+/* Workspace wayfinding: distinct secondary accents, light reading panels and a consistent Revvel brand. */
+.rv-workspace-hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(180px,1fr);border:1px solid var(--tint);border-left:6px solid var(--accent);border-radius:12px;overflow:hidden;margin:6px 0 14px;background:white}
+.rv-workspace-main{padding:22px 26px;background:var(--dark);color:white;min-width:0}.rv-workspace-main h2{font-size:clamp(1.4rem,2.4vw,1.95rem)!important;color:#fff!important;line-height:1.16;margin:8px 0}.rv-workspace-main p{color:#f4f1f6;margin:0;font-size:14px}.rv-kicker{font-size:11px;color:#fff;font-weight:700;letter-spacing:.1em}
+.rv-workspace-guide{background:var(--tint);color:var(--dark);padding:17px 22px;display:flex;flex-direction:column;gap:4px;position:relative;min-width:0}.rv-workspace-guide small{font-weight:750;font-size:10px;letter-spacing:.09em;color:var(--accent)}.rv-workspace-guide strong{font-size:17px;line-height:1.25}.rv-workspace-guide span:not(.rv-workspace-mark){font-size:12px;line-height:1.4}.rv-workspace-mark{position:absolute;right:14px;top:6px;color:var(--accent);opacity:.22;font-size:38px;line-height:1}.rv-workspace-guide strong,.rv-workspace-guide small{padding-right:30px}
+@media(max-width:800px){.rv-workspace-hero{grid-template-columns:1fr}.rv-workspace-main,.rv-workspace-guide{padding:15px 18px}.rv-workspace-guide{gap:3px}}
 </style>'''  
 
 def main():
@@ -453,12 +458,25 @@ def main():
         if state.selected_markets:
             for t in g.data: t.opacity=1 if t.name in state.selected_markets else .22
         chart(g,key,True,380)
-    def section(t): st.markdown(f'<div class="rv-section">{html.escape(t)}</div>',unsafe_allow_html=True)
+    def section(t):
+        _,_,accent,tint,_,_,_,_=themes[page]
+        st.markdown(f'<div class="rv-section" style="background:{tint};border-left-color:{accent};color:{accent}">{html.escape(t)}</div>',unsafe_allow_html=True)
     def explain(show,why,limit=None):
         st.markdown("**What this shows:** "+show+"  \n**Why it matters to Revvel:** "+why)
         if limit: st.caption(limit)
     def note(t): st.markdown(f'<div class="rv-note">{html.escape(t)}</div>',unsafe_allow_html=True)
-    def hero(title,desc): st.markdown(f'<div class="rv-hero"><small>STRATEGY &amp; BUSINESS DEVELOPMENT</small><h2>{html.escape(title)}</h2><p>{html.escape(desc)}</p></div>',unsafe_allow_html=True)
+    themes={
+        'Market intelligence':('01','MARKET EXPLORER','#8B1741','#F9EDF2','#352330','Compare market scale','Explore six markets and their resident and visitor audiences.','◉'),
+        'Digital commerce':('02','CUSTOMER & PAYMENTS','#087E83','#E8F5F3','#173A3B','Understand buying behavior','Identify checkout, trust and communication priorities.','▦'),
+        'Tourism & experiences':('03','VISITOR OPPORTUNITIES','#315F98','#EDF3FA','#233B59','Identify visitor opportunities','Compare tourism segments, seasonality and provider leads.','↗'),
+        'Competition':('04','COMPETITIVE LANDSCAPE','#97621C','#FBF3E5','#49351C','Find differentiation opportunities','Compare documented platform capabilities and research gaps.','◇'),
+        'Expansion planning':('05','STRATEGIC DECISIONS','#66509A','#F1EDF8','#35274F','Build a market shortlist','Test objectives, weights and due diligence before committing.','◎'),
+        'Data & governance':('06','EVIDENCE & ASSURANCE','#536575','#EEF2F5','#263744','Verify your evidence','Inspect source coverage, reporting gaps and limitations.','▤'),
+        'Portfolio pilot':('07','PARTNER DISCOVERY','#42765F','#ECF4EE','#244838','Explore partner opportunities','Develop preliminary public-evidence partnership hypotheses.','▧')
+    }
+    def hero(title,desc):
+        n,k,accent,tint,dark,goal,action,mark=themes[page]
+        st.markdown(f'<div class="rv-workspace-hero" style="--accent:{accent};--tint:{tint};--dark:{dark}"><div class="rv-workspace-main"><div class="rv-kicker">{n} / {html.escape(k)}</div><h2>{html.escape(title)}</h2><p>{html.escape(desc)}</p></div><div class="rv-workspace-guide"><span class="rv-workspace-mark" aria-hidden="true">{mark}</span><small>YOUR OBJECTIVE</small><strong>{html.escape(goal)}</strong><span>{html.escape(action)}</span></div></div>',unsafe_allow_html=True)
     def table(frame): st.dataframe(format_display_table(frame),hide_index=True,use_container_width=True)
     def download(frame,label,name): st.download_button(label,frame.to_csv(index=False).encode(),name,'text/csv')
     pages=['Market intelligence','Digital commerce','Tourism & experiences','Competition','Expansion planning','Data & governance','Portfolio pilot']
@@ -674,6 +692,7 @@ def main():
                 if status=='Validated' and not evidence.strip(): st.warning(f'{gate}: add supporting evidence before treating this gate as validated.')
         st.subheader(gate_status(records));st.caption('Even fully validated gates require management review. Session-only notes; export to retain.');brief=make_brief(f,r,code,objective,records,weights,method);st.download_button('Export market evaluation brief',brief,f'Atlas_{code}_evaluation.md','text/markdown',type='primary');download(r.reset_index(),'Export shortlist','shortlist.csv')
     elif page==pages[6]:
+        hero('Portfolio pilot','Explore preliminary partner and service opportunities using public evidence only.')
         from portfolio_pilot import render_portfolio
         render_portfolio(st,f,s,year)
     else:
